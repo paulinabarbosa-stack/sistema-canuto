@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultórios Thiago Canuto — Sistema de Gestão</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --verde: #1a6b3c; --verde-escuro: #0f4a28; --verde-medio: #2d8a52;
+  --cinza-escuro: #1c1c1c; --cinza-medio: #2e2e2e; --cinza-borda: #3a3a3a;
+  --branco: #ffffff; --texto-sec: #a0a0a0; --texto-ter: #666;
+  --perigo: #e05252; --alerta: #e09a3c; --info: #3c8ce0;
+}
+html,body{height:100%;}
+body{background:#111;color:var(--branco);font-family:'Segoe UI',Tahoma,sans-serif;}
+.app{display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--cinza-escuro);border-right:1px solid var(--cinza-borda);display:flex;flex-direction:column;flex-shrink:0;}
+.logo-area{padding:20px 16px 16px;border-bottom:1px solid var(--cinza-borda);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:38px;height:38px;background:var(--verde);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon svg{width:22px;height:22px;fill:white;}
+.logo-text{font-size:13px;font-weight:600;line-height:1.2;}
+.logo-sub{font-size:10px;color:var(--texto-sec);}
+.user-pill{margin:12px;background:var(--cinza-medio);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;}
+.user-av{width:28px;height:28px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:10px;color:var(--texto-sec);}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--verde);color:white;white-space:nowrap;}
+.badge.lim{background:var(--info);}
+.nav{flex:1;padding:8px;overflow-y:auto;}
+.nav-sec{font-size:9px;font-weight:700;color:var(--texto-ter);text-transform:uppercase;letter-spacing:1px;padding:12px 8px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--texto-sec);transition:all .15s;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--cinza-medio);color:var(--branco);}
+.nav-item.ativo{background:var(--verde-escuro);color:#5dbc85;}
+.nav-item .ni{font-size:16px;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-size:10px;background:var(--verde);color:white;padding:1px 6px;border-radius:10px;}
+.cli-sel{padding:10px 12px;border-top:1px solid var(--cinza-borda);}
+.cli-select{margin-top:5px;background:var(--cinza-medio);border:1px solid var(--cinza-borda);color:var(--branco);font-size:12px;border-radius:6px;padding:6px 8px;width:100%;cursor:pointer;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--cinza-escuro);border-bottom:1px solid var(--cinza-borda);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn{padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-p{background:var(--verde);color:white;}
+.btn-p:hover{background:var(--verde-medio);}
+.btn-g{background:var(--cinza-medio);color:var(--texto-sec);border:1px solid var(--cinza-borda);}
+.btn-g:hover{color:var(--branco);background:#3a3a3a;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-icon{padding:5px 8px;border-radius:6px;background:var(--cinza-medio);border:1px solid var(--cinza-borda);color:var(--texto-sec);cursor:pointer;font-size:13px;}
+.btn-icon:hover{color:var(--branco);}
+.content{flex:1;overflow-y:auto;padding:20px;background:#111;}
+
+/* COMPONENTES */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:10px;padding:16px;}
+.stat-label{font-size:11px;color:var(--texto-sec);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.stat-value{font-size:22px;font-weight:700;}
+.v-g{color:#5dbc85;} .v-r{color:var(--perigo);} .v-a{color:var(--alerta);} .v-b{color:var(--info);}
+.stat-sub{font-size:10px;color:var(--texto-ter);margin-top:4px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.card{background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:10px;overflow:hidden;margin-bottom:16px;}
+.card-header{padding:14px 16px;border-bottom:1px solid var(--cinza-borda);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.list-item{padding:10px 16px;border-bottom:1px solid var(--cinza-borda);display:flex;align-items:center;gap:10px;font-size:12px;}
+.list-item:last-child{border-bottom:none;}
+.av-sm{width:32px;height:32px;border-radius:50%;background:var(--verde-escuro);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5dbc85;flex-shrink:0;}
+.item-info{flex:1;}
+.item-name{font-size:12px;font-weight:500;}
+.item-sub{font-size:10px;color:var(--texto-sec);margin-top:1px;}
+.pill{font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap;}
+.p-ag{background:rgba(60,140,224,.15);color:var(--info);}
+.p-cf{background:rgba(93,188,133,.15);color:#5dbc85;}
+.p-ca{background:rgba(224,82,82,.15);color:var(--perigo);}
+.p-co{background:rgba(160,160,160,.1);color:var(--texto-sec);}
+.p-pi{background:rgba(93,188,133,.15);color:#5dbc85;}
+.p-di{background:rgba(74,170,114,.2);color:#4aaa72;}
+.p-de{background:rgba(60,140,224,.15);color:var(--info);}
+.p-cr{background:rgba(224,154,60,.15);color:var(--alerta);}
+.fbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--cinza-borda);font-size:12px;}
+.fbar:last-child{border-bottom:none;}
+.fdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.flabel{flex:1;color:var(--texto-sec);}
+.fval{font-weight:600;}
+.fval.pos{color:#5dbc85;} .fval.neg{color:var(--perigo);}
+.prog-bar{height:4px;background:var(--cinza-borda);border-radius:2px;margin-top:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;}
+.tab-row{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--cinza-borda);background:none;color:var(--texto-sec);transition:all .15s;}
+.tab.ativo{background:var(--verde-escuro);color:#5dbc85;border-color:var(--verde);}
+.page{display:none;}
+.page.ativa{display:block;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.flbl{font-size:11px;color:var(--texto-sec);font-weight:500;}
+.finput,.fselect{background:var(--cinza-medio);border:1px solid var(--cinza-borda);color:var(--branco);font-size:13px;border-radius:7px;padding:8px 10px;width:100%;}
+.finput:focus,.fselect:focus{outline:none;border-color:var(--verde);}
+.fselect option{background:var(--cinza-escuro);}
+.form-footer{padding:12px 16px;border-top:1px solid var(--cinza-borda);display:flex;justify-content:flex-end;gap:8px;}
+
+/* ESTOQUE */
+.est-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--cinza-borda);font-size:12px;}
+.est-item:last-child{border-bottom:none;}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dok{background:#5dbc85;} .dba{background:var(--alerta);} .dcr{background:var(--perigo);}
+
+/* DENTISTA CARDS */
+.dent-card{background:var(--cinza-medio);border:1px solid var(--cinza-borda);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.dent-av{width:40px;height:40px;border-radius:50%;background:var(--verde-escuro);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#5dbc85;flex-shrink:0;}
+.dent-tag{font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;background:rgba(26,107,60,.3);color:#5dbc85;white-space:nowrap;}
+
+/* AGENDA */
+.ag-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;}
+.dtab{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--cinza-borda);background:var(--cinza-medio);color:var(--texto-sec);transition:all .15s;white-space:nowrap;}
+.dtab:hover{color:var(--branco);}
+.dtab.ativo{background:var(--verde-escuro);color:#5dbc85;border-color:var(--verde);}
+.sem-nav{display:flex;align-items:center;gap:8px;}
+.sem-nav button{background:var(--cinza-medio);border:1px solid var(--cinza-borda);color:var(--texto-sec);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px;}
+.sem-nav button:hover{color:var(--branco);}
+.sem-label{font-size:13px;font-weight:600;min-width:160px;text-align:center;}
+.ag-grid{display:grid;grid-template-columns:60px repeat(5,1fr);background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:10px;overflow:hidden;}
+.ag-hdr{background:var(--cinza-medio);padding:10px 6px;text-align:center;font-size:11px;font-weight:700;border-bottom:1px solid var(--cinza-borda);border-right:1px solid var(--cinza-borda);}
+.ag-hdr:last-child{border-right:none;}
+.ag-hdr .ah-d{color:var(--branco);}
+.ag-hdr .ah-dt{color:var(--texto-sec);font-weight:400;font-size:10px;margin-top:2px;}
+.ag-hdr.hoje{background:var(--verde-escuro);}
+.ag-hdr.hoje .ah-d{color:#5dbc85;}
+.ag-hora{font-size:10px;color:var(--texto-ter);text-align:right;padding:0 6px;border-right:1px solid var(--cinza-borda);border-bottom:1px solid rgba(58,58,58,.4);display:flex;align-items:flex-start;padding-top:4px;justify-content:flex-end;height:48px;}
+.ag-cell{border-right:1px solid rgba(58,58,58,.4);border-bottom:1px solid rgba(58,58,58,.4);height:48px;position:relative;cursor:pointer;transition:background .1s;}
+.ag-cell:last-child{border-right:none;}
+.ag-cell:hover{background:rgba(26,107,60,.08);}
+.ag-cell.ocu{background:rgba(26,107,60,.18);cursor:default;}
+.ag-appt{position:absolute;inset:2px 3px;background:var(--verde-escuro);border:1px solid var(--verde);border-radius:5px;padding:3px 5px;overflow:hidden;}
+.ag-appt-n{font-weight:600;color:#5dbc85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;}
+.ag-appt-p{color:var(--texto-sec);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ag-appt.azul{background:rgba(60,140,224,.15);border-color:var(--info);}
+.ag-appt.azul .ag-appt-n{color:var(--info);}
+.ag-appt.roxo{background:rgba(192,132,252,.15);border-color:#c084fc;}
+.ag-appt.roxo .ag-appt-n{color:#c084fc;}
+.ag-appt.rosa{background:rgba(244,114,182,.15);border-color:#f472b6;}
+.ag-appt.rosa .ag-appt-n{color:#f472b6;}
+.ag-appt.ciano{background:rgba(103,232,249,.15);border-color:#67e8f9;}
+.ag-appt.ciano .ag-appt-n{color:#67e8f9;}
+.ag-legend{display:flex;gap:16px;margin-top:12px;font-size:11px;color:var(--texto-sec);flex-wrap:wrap;}
+.ag-leg-item{display:flex;align-items:center;gap:5px;}
+.ag-leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* RENDIMENTO */
+.rend-bar-wrap{padding:16px;}
+.rend-bar-row{margin-bottom:14px;}
+.rend-bar-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.rend-bar-bg{height:28px;background:var(--cinza-medio);border-radius:6px;overflow:hidden;position:relative;}
+.rend-bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:600;color:white;transition:width .6s ease;}
+.comissao-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px;}
+.com-row{background:var(--cinza-medio);border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px;}
+.com-info{flex:1;}
+.com-nome{font-size:12px;font-weight:600;}
+.com-prod{font-size:11px;color:var(--texto-sec);}
+.com-input-wrap{display:flex;align-items:center;gap:4px;}
+.com-input{width:52px;background:var(--cinza-escuro);border:1px solid var(--cinza-borda);color:var(--branco);font-size:13px;font-weight:700;border-radius:6px;padding:4px 6px;text-align:center;}
+.com-val{font-size:13px;font-weight:700;color:#5dbc85;white-space:nowrap;min-width:80px;text-align:right;}
+.comp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:16px;}
+.comp-bar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.comp-bar-bg{width:32px;height:80px;background:var(--cinza-medio);border-radius:4px;overflow:hidden;display:flex;align-items:flex-end;}
+.comp-bar-fill{width:100%;border-radius:4px;transition:height .5s;}
+.comp-bar-label{font-size:9px;color:var(--texto-sec);text-align:center;}
+.comp-bar-val{font-size:10px;font-weight:600;color:#5dbc85;}
+
+/* CRM PACIENTE */
+.crm-header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--cinza-borda);}
+.crm-av{width:52px;height:52px;border-radius:50%;background:var(--verde-escuro);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#5dbc85;flex-shrink:0;}
+.crm-info{flex:1;}
+.crm-nome{font-size:16px;font-weight:700;}
+.crm-sub{font-size:11px;color:var(--texto-sec);margin-top:3px;}
+.crm-actions{display:flex;gap:8px;}
+.crm-section{padding:14px 16px;border-bottom:1px solid var(--cinza-borda);}
+.crm-section-title{font-size:11px;font-weight:700;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.crm-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.crm-field label{font-size:10px;color:var(--texto-ter);display:block;margin-bottom:2px;}
+.crm-field span{font-size:12px;font-weight:500;}
+.crm-timeline{display:flex;flex-direction:column;gap:8px;}
+.crm-tl-item{display:flex;gap:10px;align-items:flex-start;}
+.crm-tl-dot{width:8px;height:8px;border-radius:50%;background:var(--verde);margin-top:4px;flex-shrink:0;}
+.crm-tl-body{flex:1;background:var(--cinza-medio);border-radius:8px;padding:8px 12px;}
+.crm-tl-date{font-size:10px;color:var(--texto-sec);}
+.crm-tl-title{font-size:12px;font-weight:600;margin-top:2px;}
+.crm-tl-sub{font-size:11px;color:var(--texto-sec);margin-top:2px;}
+.pac-search{width:100%;background:var(--cinza-medio);border:1px solid var(--cinza-borda);color:var(--branco);font-size:13px;border-radius:8px;padding:9px 12px;margin-bottom:14px;}
+.pac-search:focus{outline:none;border-color:var(--verde);}
+.pac-card{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--cinza-medio);border:1px solid var(--cinza-borda);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:border-color .15s;}
+.pac-card:hover{border-color:var(--verde);}
+.pac-card .pc-info{flex:1;}
+.pac-card .pc-nome{font-size:13px;font-weight:600;}
+.pac-card .pc-sub{font-size:11px;color:var(--texto-sec);margin-top:2px;}
+.pac-card .pc-total{font-size:13px;font-weight:700;color:#5dbc85;}
+.aniv-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--cinza-borda);font-size:12px;}
+.aniv-item:last-child{border-bottom:none;}
+.aniv-badge{background:rgba(224,154,60,.15);color:var(--alerta);font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;}
+.aniv-hoje{background:rgba(93,188,133,.15);color:#5dbc85;}
+.ret-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--cinza-borda);font-size:12px;}
+.ret-item:last-child{border-bottom:none;}
+
+/* LOGIN */
+.login-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;}
+.login-ov.visivel{display:flex;}
+.login-box{width:340px;background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:16px;padding:28px;}
+.login-logo{width:56px;height:56px;background:var(--verde);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.login-logo svg{width:32px;height:32px;fill:white;}
+.login-title{text-align:center;font-size:18px;font-weight:700;margin-bottom:4px;}
+.login-sub{text-align:center;font-size:12px;color:var(--texto-sec);margin-bottom:20px;}
+.login-lbl{font-size:11px;color:var(--texto-sec);margin-bottom:10px;}
+.login-btn{width:100%;padding:11px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--cinza-borda);background:var(--cinza-medio);color:var(--branco);margin-bottom:8px;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.login-btn:hover{background:#3a3a3a;}
+.login-btn.dest{background:var(--verde);border-color:var(--verde);}
+.login-btn.dest:hover{background:var(--verde-medio);}
+
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;align-items:center;justify-content:center;}
+.modal-ov.visivel{display:flex;}
+.modal-box{width:560px;max-height:90vh;background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+.modal-hdr{padding:16px 20px;border-bottom:1px solid var(--cinza-borda);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modal-title{font-size:14px;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--texto-sec);cursor:pointer;font-size:22px;line-height:1;}
+.modal-body{overflow-y:auto;flex:1;}
+
+.toast{display:none;position:fixed;bottom:24px;right:24px;background:var(--verde);color:white;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:500;align-items:center;gap:8px;}
+.toast.visivel{display:flex;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 7.5 3.5 7 5.5C6 5.2 5 5.5 4.2 6.3C3.4 7.1 3 8.3 3.2 9.5C2 10.2 1.5 11.5 1.8 12.8C2.1 14.1 3.1 15 4.4 15.2L6 20C6.3 21.2 7.4 22 8.7 22H15.3C16.6 22 17.7 21.2 18 20L19.6 15.2C20.9 15 21.9 14.1 22.2 12.8C22.5 11.5 22 10.2 20.8 9.5C21 8.3 20.6 7.1 19.8 6.3C19 5.5 18 5.2 17 5.5C16.5 3.5 14.5 2 12 2Z"/></svg></div>
+      <div><div class="logo-text">Consultórios</div><div class="logo-sub">Thiago Canuto</div></div>
+    </div>
+    <div class="user-pill">
+      <div class="user-av" id="user-av">TC</div>
+      <div class="user-info"><div class="user-name" id="user-name">Dr. Thiago Canuto</div><div class="user-role" id="user-role">Administrador</div></div>
+      <div class="badge" id="user-badge">Geral</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-sec">Principal</div>
+      <button class="nav-item ativo" onclick="ir('dashboard')"><i class="ti ti-layout-dashboard ni"></i><span>Dashboard</span></button>
+      <button class="nav-item" onclick="ir('agenda')"><i class="ti ti-calendar-week ni"></i><span>Agenda</span></button>
+      <button class="nav-item" onclick="ir('agendamentos')"><i class="ti ti-calendar ni"></i><span>Agendamentos</span><span class="nav-badge">8</span></button>
+      <button class="nav-item" onclick="ir('atendimentos')"><i class="ti ti-stethoscope ni"></i><span>Atendimentos</span></button>
+      <div class="nav-sec">Pacientes</div>
+      <button class="nav-item" onclick="ir('pacientes')"><i class="ti ti-users ni"></i><span>Pacientes / CRM</span></button>
+      <button class="nav-item" onclick="ir('aniversariantes')"><i class="ti ti-cake ni"></i><span>Aniversariantes</span></button>
+      <button class="nav-item" onclick="ir('retornos')"><i class="ti ti-clock-exclamation ni"></i><span>Retornos</span></button>
+      <div class="nav-sec">Gestão</div>
+      <button class="nav-item" onclick="ir('financeiro')"><i class="ti ti-report-money ni"></i><span>Financeiro</span></button>
+      <button class="nav-item" onclick="ir('rendimento')"><i class="ti ti-chart-bar ni"></i><span>Rendimento</span></button>
+      <button class="nav-item" onclick="ir('estoque')"><i class="ti ti-box ni"></i><span>Estoque</span></button>
+      <div class="nav-sec" id="nav-adm-lbl">Administração</div>
+      <button class="nav-item" onclick="ir('dentistas')" id="nav-dent"><i class="ti ti-tooth ni"></i><span>Dentistas</span></button>
+      <button class="nav-item" onclick="ir('clinicas')" id="nav-clin"><i class="ti ti-building-hospital ni"></i><span>Clínicas</span></button>
+      <button class="nav-item" onclick="ir('usuarios')" id="nav-usu"><i class="ti ti-shield ni"></i><span>Usuários</span></button>
+    </nav>
+    <div class="cli-sel">
+      <label style="font-size:10px;color:var(--texto-ter);">Clínica ativa</label>
+      <select class="cli-select" id="cli-select">
+        <option>Todas as clínicas</option><option>Palha</option><option>Rio Grande</option><option>Largo Dom João</option><option>Bom Jesus</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+      <div class="topbar-right">
+        <button class="btn btn-g" onclick="showLogin()"><i class="ti ti-switch-horizontal"></i> Trocar usuário</button>
+        <button class="btn btn-p" onclick="acaoPrincipal()"><i class="ti ti-plus"></i> <span id="btn-txt">Novo agendamento</span></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page ativa" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-calendar-check"></i> Consultas hoje</div><div class="stat-value v-b">24</div><div class="stat-sub">nas 4 clínicas</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-users"></i> Pacientes ativos</div><div class="stat-value v-g">1.247</div><div class="stat-sub">+18 este mês</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-trending-up"></i> Receita (mês)</div><div class="stat-value v-g">R$ 38.420</div><div class="stat-sub">+12% vs mês anterior</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-cake"></i> Aniversariantes</div><div class="stat-value v-a">5</div><div class="stat-sub">este mês</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-calendar"></i> Próximos agendamentos</span><span style="font-size:11px;color:var(--texto-sec)">Hoje</span></div>
+            <div class="list-item"><div class="av-sm">MA</div><div class="item-info"><div class="item-name">Maria Aparecida</div><div class="item-sub">09:00 · Palha · Dr. Thiago · Limpeza</div></div><span class="pill p-cf">Confirmado</span></div>
+            <div class="list-item"><div class="av-sm">JS</div><div class="item-info"><div class="item-name">João da Silva</div><div class="item-sub">10:30 · Rio Grande · Will · Extração</div></div><span class="pill p-ag">Agendado</span></div>
+            <div class="list-item"><div class="av-sm">CF</div><div class="item-info"><div class="item-name">Carla Ferreira</div><div class="item-sub">11:00 · Dom João · Larissa · Clareamento</div></div><span class="pill p-cf">Confirmado</span></div>
+            <div class="list-item"><div class="av-sm">RP</div><div class="item-info"><div class="item-name">Roberto Pereira</div><div class="item-sub">14:00 · Bom Jesus · Vitório · Consulta</div></div><span class="pill p-ca">Cancelado</span></div>
+            <div class="list-item"><div class="av-sm">AL</div><div class="item-info"><div class="item-name">Ana Lima</div><div class="item-sub">15:30 · Dom João · Rodrigo · Faceta</div></div><span class="pill p-ag">Agendado</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-tooth"></i> Produção por dentista</span><span style="font-size:11px;color:var(--texto-sec)">Maio 2026</span></div>
+            <div class="fbar"><div class="fdot" style="background:#5dbc85"></div><span class="flabel">Dr. Thiago Canuto</span><span class="fval pos">R$ 18.400</span></div>
+            <div class="fbar"><div class="fdot" style="background:var(--info)"></div><span class="flabel">Rodrigo Brígido</span><span class="fval" style="color:var(--info)">R$ 7.200</span></div>
+            <div class="fbar"><div class="fdot" style="background:var(--alerta)"></div><span class="flabel">Larissa Mourão</span><span class="fval" style="color:var(--alerta)">R$ 5.800</span></div>
+            <div class="fbar"><div class="fdot" style="background:#f472b6"></div><span class="flabel">Ana Marina Teixeira</span><span class="fval" style="color:#f472b6">R$ 3.200</span></div>
+            <div class="fbar"><div class="fdot" style="background:#67e8f9"></div><span class="flabel">Vitório Moreira</span><span class="fval" style="color:#67e8f9">R$ 2.420</span></div>
+            <div class="fbar"><div class="fdot" style="background:#c084fc"></div><span class="flabel">Will Costa</span><span class="fval" style="color:#c084fc">R$ 1.400</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-building-hospital"></i> Desempenho por clínica</span><span style="font-size:11px;color:var(--texto-sec)">Receita do mês</span></div>
+          <div style="padding:16px;display:grid;gap:12px;">
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Palha</span><span style="color:#5dbc85;font-weight:600">R$ 12.400</span></div><div class="prog-bar"><div class="prog-fill" style="width:82%;background:#5dbc85"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Rio Grande</span><span style="color:#5dbc85;font-weight:600">R$ 10.800</span></div><div class="prog-bar"><div class="prog-fill" style="width:71%;background:#5dbc85"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Largo Dom João</span><span style="color:#5dbc85;font-weight:600">R$ 8.620</span></div><div class="prog-bar"><div class="prog-fill" style="width:57%;background:#5dbc85"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Bom Jesus</span><span style="color:var(--alerta);font-weight:600">R$ 6.600</span></div><div class="prog-bar"><div class="prog-fill" style="width:43%;background:var(--alerta)"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AGENDA -->
+      <div class="page" id="page-agenda">
+        <div class="ag-toolbar">
+          <div class="dtabs" id="dtabs"></div>
+          <div class="sem-nav">
+            <button onclick="moverSem(-1)">&#8249;</button>
+            <span class="sem-label" id="sem-label"></span>
+            <button onclick="moverSem(1)">&#8250;</button>
+          </div>
+        </div>
+        <div class="ag-grid" id="ag-grid"></div>
+        <div class="ag-legend" style="margin-top:12px;">
+          <div class="ag-leg-item"><div class="ag-leg-dot" style="background:var(--verde-escuro);border:1px solid var(--verde)"></div> Confirmado</div>
+          <div class="ag-leg-item"><div class="ag-leg-dot" style="background:rgba(60,140,224,.2);border:1px solid var(--info)"></div> Agendado</div>
+          <div class="ag-leg-item"><div class="ag-leg-dot" style="background:var(--cinza-medio);border:1px solid var(--cinza-borda)"></div> Disponível</div>
+        </div>
+      </div>
+
+      <!-- AGENDAMENTOS -->
+      <div class="page" id="page-agendamentos">
+        <div class="tab-row"><button class="tab ativo">Hoje</button><button class="tab">Esta semana</button><button class="tab">Este mês</button></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Todos os agendamentos</span></div>
+          <div class="list-item"><div class="av-sm">MA</div><div class="item-info"><div class="item-name">Maria Aparecida</div><div class="item-sub">09:00 · Palha · Dr. Thiago · Limpeza · (38) 99100-0000</div></div><span class="pill p-cf">Confirmado</span></div>
+          <div class="list-item"><div class="av-sm">JS</div><div class="item-info"><div class="item-name">João da Silva</div><div class="item-sub">10:30 · Rio Grande · Will · Extração · (38) 99200-0000</div></div><span class="pill p-ag">Agendado</span></div>
+          <div class="list-item"><div class="av-sm">CF</div><div class="item-info"><div class="item-name">Carla Ferreira</div><div class="item-sub">11:00 · Dom João · Larissa · Clareamento · (38) 99300-0000</div></div><span class="pill p-cf">Confirmado</span></div>
+          <div class="list-item"><div class="av-sm">RP</div><div class="item-info"><div class="item-name">Roberto Pereira</div><div class="item-sub">14:00 · Bom Jesus · Vitório · Consulta · (38) 99400-0000</div></div><span class="pill p-ca">Cancelado</span></div>
+          <div class="list-item"><div class="av-sm">AL</div><div class="item-info"><div class="item-name">Ana Lima</div><div class="item-sub">15:30 · Dom João · Rodrigo · Faceta · (38) 99500-0000</div></div><span class="pill p-ag">Agendado</span></div>
+        </div>
+      </div>
+
+      <!-- ATENDIMENTOS -->
+      <div class="page" id="page-atendimentos">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><span class="card-title"><i class="ti ti-stethoscope"></i> Registrar atendimento</span></div>
+          <div class="form-grid">
+            <div class="fg"><label class="flbl">Paciente *</label><input class="finput" type="text" placeholder="Nome do paciente..." id="at-pac"></div>
+            <div class="fg"><label class="flbl">Clínica *</label>
+              <select class="fselect" id="at-cli" onchange="atualizaDent()">
+                <option value="">Selecione...</option><option>Palha</option><option>Rio Grande</option><option>Largo Dom João</option><option>Bom Jesus</option>
+              </select>
+            </div>
+            <div class="fg"><label class="flbl">Dentista *</label><select class="fselect" id="at-dent"><option value="">Selecione a clínica primeiro...</option></select></div>
+            <div class="fg"><label class="flbl">Serviço *</label><input class="finput" type="text" placeholder="Ex: Limpeza, Extração..." id="at-serv"></div>
+            <div class="fg"><label class="flbl">Valor (R$) *</label><input class="finput" type="number" placeholder="0.00" id="at-val"></div>
+            <div class="fg"><label class="flbl">Pagamento *</label>
+              <select class="fselect" id="at-pgto">
+                <option value="">Selecione...</option><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="debito">Débito</option><option value="credito">Crédito</option>
+              </select>
+            </div>
+            <div class="fg full"><label class="flbl">Observações</label><input class="finput" type="text" placeholder="Anotações..." id="at-obs"></div>
+          </div>
+          <div class="form-footer">
+            <button class="btn btn-g btn-sm" onclick="limpaAt()">Limpar</button>
+            <button class="btn btn-p btn-sm" onclick="salvaAt()"><i class="ti ti-check"></i> Salvar atendimento</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Atendimentos de hoje</span><span style="font-size:11px;color:var(--texto-sec)" id="tot-at">3 registros</span></div>
+          <div id="lista-at">
+            <div class="list-item"><div class="av-sm">MA</div><div class="item-info"><div class="item-name">Maria Aparecida · Dr. Thiago</div><div class="item-sub">Palha · Limpeza · R$ 180,00</div></div><span class="pill p-pi">Pix</span></div>
+            <div class="list-item"><div class="av-sm">CF</div><div class="item-info"><div class="item-name">Carla Ferreira · Larissa</div><div class="item-sub">Dom João · Clareamento · R$ 850,00</div></div><span class="pill p-cr">Crédito</span></div>
+            <div class="list-item"><div class="av-sm">JS</div><div class="item-info"><div class="item-name">João da Silva · Will</div><div class="item-sub">Rio Grande · Extração · R$ 320,00</div></div><span class="pill p-di">Dinheiro</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACIENTES / CRM -->
+      <div class="page" id="page-pacientes">
+        <input class="pac-search" type="text" placeholder="🔍  Buscar paciente por nome, telefone ou clínica...">
+        <div class="grid-2" style="margin-bottom:0">
+          <div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">MA</div>
+              <div class="pc-info">
+                <div class="pc-nome">Maria Aparecida dos Santos</div>
+                <div class="pc-sub">📱 (38) 99100-0000 · Palha · Dr. Thiago · 🎂 15 Mar</div>
+              </div>
+              <div class="pc-total">R$ 3.240</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">JS</div>
+              <div class="pc-info">
+                <div class="pc-nome">João da Silva</div>
+                <div class="pc-sub">📱 (38) 99200-0000 · Rio Grande · Will · 🎂 22 Jun</div>
+              </div>
+              <div class="pc-total">R$ 1.820</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">CF</div>
+              <div class="pc-info">
+                <div class="pc-nome">Carla Ferreira Lima</div>
+                <div class="pc-sub">📱 (38) 99300-0000 · Dom João · Larissa · 🎂 08 Mai</div>
+              </div>
+              <div class="pc-total">R$ 5.600</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">RP</div>
+              <div class="pc-info">
+                <div class="pc-nome">Roberto Pereira</div>
+                <div class="pc-sub">📱 (38) 99400-0000 · Bom Jesus · Vitório · 🎂 30 Nov</div>
+              </div>
+              <div class="pc-total">R$ 980</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">AL</div>
+              <div class="pc-info">
+                <div class="pc-nome">Ana Paula Lima</div>
+                <div class="pc-sub">📱 (38) 99500-0000 · Palha · Dr. Thiago · 🎂 19 Ago</div>
+              </div>
+              <div class="pc-total">R$ 4.120</div>
+            </div>
+          </div>
+          <div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">PS</div>
+              <div class="pc-info">
+                <div class="pc-nome">Pedro Souza</div>
+                <div class="pc-sub">📱 (38) 99600-0000 · Rio Grande · Will · 🎂 03 Jan</div>
+              </div>
+              <div class="pc-total">R$ 7.800</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">LO</div>
+              <div class="pc-info">
+                <div class="pc-nome">Lúcia Oliveira</div>
+                <div class="pc-sub">📱 (38) 99700-0000 · Dom João · Rodrigo · 🎂 27 Mai</div>
+              </div>
+              <div class="pc-total">R$ 2.350</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">FM</div>
+              <div class="pc-info">
+                <div class="pc-nome">Fernanda Martins</div>
+                <div class="pc-sub">📱 (38) 99800-0000 · Palha · Dr. Thiago · 🎂 11 Set</div>
+              </div>
+              <div class="pc-total">R$ 1.450</div>
+            </div>
+            <div class="pac-card" onclick="abrirCRM()">
+              <div class="av-sm" style="width:40px;height:40px;font-size:14px;">BR</div>
+              <div class="pc-info">
+                <div class="pc-nome">Bruno Ribeiro</div>
+                <div class="pc-sub">📱 (38) 99900-0000 · Bom Jesus · Vitório · 🎂 14 Fev</div>
+              </div>
+              <div class="pc-total">R$ 3.900</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANIVERSARIANTES -->
+      <div class="page" id="page-aniversariantes">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-cake"></i> Aniversariantes de Maio</span><span style="font-size:11px;color:var(--texto-sec)">5 pacientes</span></div>
+          <div class="aniv-item"><div class="av-sm">CF</div><div class="item-info"><div class="item-name">Carla Ferreira Lima</div><div class="item-sub">08/05 · (38) 99300-0000 · Dom João</div></div><span class="aniv-badge">Em 0 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="aniv-item"><div class="av-sm">LO</div><div class="item-info"><div class="item-name">Lúcia Oliveira</div><div class="item-sub">27/05 · (38) 99700-0000 · Dom João</div></div><span class="aniv-badge">Em 1 dia</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="aniv-item"><div class="av-sm">RS</div><div class="item-info"><div class="item-name">Rafael Souza</div><div class="item-sub">29/05 · (38) 99110-0000 · Palha</div></div><span class="aniv-badge">Em 3 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="aniv-item"><div class="av-sm">TM</div><div class="item-info"><div class="item-name">Thaís Mendes</div><div class="item-sub">31/05 · (38) 99220-0000 · Rio Grande</div></div><span class="aniv-badge">Em 5 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="aniv-item"><div class="av-sm">GC</div><div class="item-info"><div class="item-name">Gabriela Costa</div><div class="item-sub">31/05 · (38) 99330-0000 · Bom Jesus</div></div><span class="aniv-badge">Em 5 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+        </div>
+        <div style="background:var(--cinza-escuro);border:1px solid var(--cinza-borda);border-radius:10px;padding:14px 16px;font-size:12px;color:var(--texto-sec);">
+          <div style="font-size:13px;font-weight:600;color:var(--branco);margin-bottom:8px;"><i class="ti ti-message-circle"></i> Mensagem sugerida</div>
+          <div style="font-style:italic;line-height:1.6;">"Olá, [Nome]! 🎂 A equipe dos Consultórios Thiago Canuto deseja um feliz aniversário! Que seu dia seja repleto de alegria e muitos motivos para sorrir. 😁✨"</div>
+        </div>
+      </div>
+
+      <!-- RETORNOS -->
+      <div class="page" id="page-retornos">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-clock-exclamation"></i> Pacientes que precisam retornar</span></div>
+          <div class="ret-item"><div class="av-sm">RP</div><div class="item-info"><div class="item-name">Roberto Pereira</div><div class="item-sub">Última visita: 02/04/2026 · Bom Jesus · Vitório</div></div><span class="pill p-ca">54 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="ret-item"><div class="av-sm">BR</div><div class="item-info"><div class="item-name">Bruno Ribeiro</div><div class="item-sub">Última visita: 10/04/2026 · Bom Jesus · Vitório</div></div><span class="pill p-ca">46 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="ret-item"><div class="av-sm">FM</div><div class="item-info"><div class="item-name">Fernanda Martins</div><div class="item-sub">Última visita: 18/04/2026 · Palha · Dr. Thiago</div></div><span class="pill p-ag">38 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="ret-item"><div class="av-sm">GC</div><div class="item-info"><div class="item-name">Gabriela Costa</div><div class="item-sub">Última visita: 25/04/2026 · Rio Grande · Will</div></div><span class="pill p-ag">31 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+          <div class="ret-item"><div class="av-sm">TM</div><div class="item-info"><div class="item-name">Thaís Mendes</div><div class="item-sub">Última visita: 02/05/2026 · Dom João · Ana</div></div><span class="pill p-co">24 dias</span><button class="btn-icon" title="WhatsApp">💬</button></div>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div class="page" id="page-financeiro">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Receita total</div><div class="stat-value v-g">R$ 38.420</div><div class="stat-sub">Maio 2026</div></div>
+          <div class="stat-card"><div class="stat-label">Despesas</div><div class="stat-value v-r">R$ 26.800</div><div class="stat-sub">Maio 2026</div></div>
+          <div class="stat-card"><div class="stat-label">Saldo líquido</div><div class="stat-value v-g">R$ 11.620</div><div class="stat-sub">Maio 2026</div></div>
+          <div class="stat-card"><div class="stat-label">A receber</div><div class="stat-value v-a">R$ 8.300</div><div class="stat-sub">Parcelas pendentes</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-trending-up"></i> Entradas</span></div>
+            <div class="fbar"><div class="fdot" style="background:#5dbc85"></div><span class="flabel">Consultas</span><span class="fval pos">+ R$ 18.400</span></div>
+            <div class="fbar"><div class="fdot" style="background:#5dbc85"></div><span class="flabel">Procedimentos estéticos</span><span class="fval pos">+ R$ 12.800</span></div>
+            <div class="fbar"><div class="fdot" style="background:#5dbc85"></div><span class="flabel">Tratamentos</span><span class="fval pos">+ R$ 7.220</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-trending-down"></i> Saídas</span></div>
+            <div class="fbar"><div class="fdot" style="background:var(--perigo)"></div><span class="flabel">Salários</span><span class="fval neg">- R$ 12.800</span></div>
+            <div class="fbar"><div class="fdot" style="background:var(--perigo)"></div><span class="flabel">Materiais</span><span class="fval neg">- R$ 8.400</span></div>
+            <div class="fbar"><div class="fdot" style="background:var(--perigo)"></div><span class="flabel">Aluguel</span><span class="fval neg">- R$ 5.600</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RENDIMENTO -->
+      <div class="page" id="page-rendimento">
+        <div class="tab-row">
+          <button class="tab ativo" onclick="setMesRend(4,this)">Maio 26</button>
+          <button class="tab" onclick="setMesRend(3,this)">Abr 26</button>
+          <button class="tab" onclick="setMesRend(2,this)">Mar 26</button>
+          <button class="tab" onclick="setMesRend(1,this)">Fev 26</button>
+          <button class="tab" onclick="setMesRend(0,this)">Jan 26</button>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><span class="card-title"><i class="ti ti-chart-bar"></i> Produção mensal por dentista</span><span id="rend-mes-label" style="font-size:11px;color:var(--texto-sec)">Maio 2026</span></div>
+          <div class="rend-bar-wrap" id="rend-bars"></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header"><span class="card-title"><i class="ti ti-percentage"></i> Comissões</span><span style="font-size:11px;color:var(--alerta)">Edite o % de cada dentista</span></div>
+          <div class="comissao-grid" id="com-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-timeline"></i> Comparativo — últimos 5 meses</span></div>
+          <div class="comp-grid" id="comp-grid"></div>
+        </div>
+      </div>
+
+      <!-- ESTOQUE -->
+      <div class="page" id="page-estoque">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-box"></i> Controle de materiais</span></div>
+          <div class="est-item"><div class="adot dok"></div><div class="item-info"><div class="item-name">Luvas descartáveis (cx 100un)</div><div class="item-sub">Palha · 12 unidades · Mín: 5</div></div><span style="font-size:11px;color:#5dbc85;font-weight:600">OK</span></div>
+          <div class="est-item"><div class="adot dok"></div><div class="item-info"><div class="item-name">Anestésico Lidocaína</div><div class="item-sub">Todas · 48 ampolas · Mín: 20</div></div><span style="font-size:11px;color:#5dbc85;font-weight:600">OK</span></div>
+          <div class="est-item"><div class="adot dba"></div><div class="item-info"><div class="item-name">Resina composta A2</div><div class="item-sub">Rio Grande · 3 seringas · Mín: 5</div></div><span style="font-size:11px;color:var(--alerta);font-weight:600">Baixo</span></div>
+          <div class="est-item"><div class="adot dcr"></div><div class="item-info"><div class="item-name">Fio de sutura 4-0</div><div class="item-sub">Dom João · 1 pacote · Mín: 4</div></div><span style="font-size:11px;color:var(--perigo);font-weight:600">Crítico</span></div>
+          <div class="est-item"><div class="adot dcr"></div><div class="item-info"><div class="item-name">Hemostático Surgicel</div><div class="item-sub">Bom Jesus · 0 unidades · Mín: 3</div></div><span style="font-size:11px;color:var(--perigo);font-weight:600">Crítico</span></div>
+          <div class="est-item"><div class="adot dok"></div><div class="item-info"><div class="item-name">Cimento de ionômero</div><div class="item-sub">Todas · 8 potes · Mín: 3</div></div><span style="font-size:11px;color:#5dbc85;font-weight:600">OK</span></div>
+          <div class="est-item"><div class="adot dba"></div><div class="item-info"><div class="item-name">Broca diamantada 1014</div><div class="item-sub">Palha · 2 unidades · Mín: 5</div></div><span style="font-size:11px;color:var(--alerta);font-weight:600">Baixo</span></div>
+        </div>
+      </div>
+
+      <!-- DENTISTAS -->
+      <div class="page" id="page-dentistas">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-tooth"></i> Dentistas cadastrados</span><span style="font-size:11px;color:var(--texto-sec)">6 profissionais</span></div>
+          <div style="padding:16px;">
+            <div class="dent-card"><div class="dent-av">TC</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Dr. Thiago Canuto</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Proprietário · CRO-MG 35.673</div></div><span class="dent-tag">Todas as clínicas</span></div>
+            <div class="dent-card"><div class="dent-av">RB</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Rodrigo Brígido</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Dentista · 36% pix/cartão · 40% dinheiro</div></div><span class="dent-tag">Largo Dom João</span></div>
+            <div class="dent-card"><div class="dent-av">LM</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Larissa Mourão</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Dentista · 36% pix/cartão · 40% dinheiro</div></div><span class="dent-tag">Largo Dom João</span></div>
+            <div class="dent-card"><div class="dent-av">AM</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Ana Marina Teixeira</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Dentista · 36% pix/cartão · 40% dinheiro</div></div><span class="dent-tag">Largo Dom João</span></div>
+            <div class="dent-card"><div class="dent-av">VM</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Vitório Moreira</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Dentista · 36% pix/cartão · 40% dinheiro</div></div><span class="dent-tag">Bom Jesus</span></div>
+            <div class="dent-card"><div class="dent-av">WC</div><div style="flex:1"><div style="font-size:13px;font-weight:600">Will Costa</div><div style="font-size:11px;color:var(--texto-sec);margin-top:2px">Dentista · 36% pix/cartão · 40% dinheiro</div></div><span class="dent-tag">Rio Grande</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLÍNICAS -->
+      <div class="page" id="page-clinicas">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-building-hospital"></i> Unidades</span></div>
+          <div class="list-item"><div class="av-sm" style="border-radius:8px">P</div><div class="item-info"><div class="item-name">Clínica Palha</div><div class="item-sub">(35) 3531-7790 · Secretária: Lúcia · Dr. Thiago</div></div><span class="pill p-cf">Ativa</span></div>
+          <div class="list-item"><div class="av-sm" style="border-radius:8px">RG</div><div class="item-info"><div class="item-name">Clínica Rio Grande</div><div class="item-sub">(35) 3531-9102 · Secretária: Fernanda · Dr. Thiago, Will Costa</div></div><span class="pill p-cf">Ativa</span></div>
+          <div class="list-item"><div class="av-sm" style="border-radius:8px">DJ</div><div class="item-info"><div class="item-name">Clínica Largo Dom João</div><div class="item-sub">(38) 3531-2669 · Secretária: Patrícia · Dr. Thiago, Rodrigo Brígido, Larissa Mourão, Ana Marina</div></div><span class="pill p-cf">Ativa</span></div>
+          <div class="list-item"><div class="av-sm" style="border-radius:8px">BJ</div><div class="item-info"><div class="item-name">Clínica Bom Jesus</div><div class="item-sub">(35) 3531-0001 · Secretária: Camila · Dr. Thiago, Vitório Moreira</div></div><span class="pill p-cf">Ativa</span></div>
+        </div>
+      </div>
+
+      <!-- USUÁRIOS -->
+      <div class="page" id="page-usuarios">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-shield"></i> Usuários e permissões</span></div>
+          <div class="list-item"><div class="av-sm">TC</div><div class="item-info"><div class="item-name">Dr. Thiago Canuto</div><div class="item-sub">thiago@consultorio.com · Todas as clínicas</div></div><span class="pill p-cf">Administrador</span></div>
+          <div class="list-item"><div class="av-sm">B</div><div class="item-info"><div class="item-name">Bia (Gerente)</div><div class="item-sub">bia@consultorio.com · Todas as clínicas</div></div><span class="pill p-ag">Gerente</span></div>
+          <div class="list-item"><div class="av-sm">L</div><div class="item-info"><div class="item-name">Lúcia</div><div class="item-sub">lucia@consultorio.com · Somente Palha</div></div><span class="pill p-co">Secretária</span></div>
+          <div class="list-item"><div class="av-sm">F</div><div class="item-info"><div class="item-name">Fernanda</div><div class="item-sub">fernanda@consultorio.com · Somente Rio Grande</div></div><span class="pill p-co">Secretária</span></div>
+          <div class="list-item"><div class="av-sm">Pa</div><div class="item-info"><div class="item-name">Patrícia</div><div class="item-sub">patricia@consultorio.com · Somente Dom João</div></div><span class="pill p-co">Secretária</span></div>
+          <div class="list-item"><div class="av-sm">Ca</div><div class="item-info"><div class="item-name">Camila</div><div class="item-sub">camila@consultorio.com · Somente Bom Jesus</div></div><span class="pill p-co">Secretária</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="login-ov visivel" id="login-ov">
+  <div class="login-box">
+    <div class="login-logo"><svg viewBox="0 0 24 24"><path d="M12 2C9.5 2 7.5 3.5 7 5.5C6 5.2 5 5.5 4.2 6.3C3.4 7.1 3 8.3 3.2 9.5C2 10.2 1.5 11.5 1.8 12.8C2.1 14.1 3.1 15 4.4 15.2L6 20C6.3 21.2 7.4 22 8.7 22H15.3C16.6 22 17.7 21.2 18 20L19.6 15.2C20.9 15 21.9 14.1 22.2 12.8C22.5 11.5 22 10.2 20.8 9.5C21 8.3 20.6 7.1 19.8 6.3C19 5.5 18 5.2 17 5.5C16.5 3.5 14.5 2 12 2Z"/></svg></div>
+    <div class="login-title">Consultórios Thiago Canuto</div>
+    <div class="login-sub">Sistema de Gestão</div>
+    <div class="login-lbl">Entrar como:</div>
+    <button class="login-btn dest" onclick="entrar('thiago')"><i class="ti ti-crown"></i> Dr. Thiago Canuto — Administrador</button>
+    <button class="login-btn" onclick="entrar('bia')"><i class="ti ti-briefcase"></i> Bia — Gerente</button>
+    <button class="login-btn" onclick="entrar('sec')"><i class="ti ti-user"></i> Lúcia — Secretária (Palha)</button>
+  </div>
+</div>
+
+<!-- MODAL CRM -->
+<div class="modal-ov" id="modal-crm">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <span class="modal-title"><i class="ti ti-user-circle"></i> Ficha do Paciente</span>
+      <button class="modal-close" onclick="fecharModal('modal-crm')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="crm-header">
+        <div class="crm-av">MA</div>
+        <div class="crm-info">
+          <div class="crm-nome">Maria Aparecida dos Santos</div>
+          <div class="crm-sub">🎂 15/03/1985 · 41 anos · Paciente ativa · Total gasto: R$ 3.240,00</div>
+        </div>
+        <div class="crm-actions">
+          <button class="btn btn-p btn-sm" title="WhatsApp">💬 WhatsApp</button>
+          <button class="btn btn-g btn-sm">✏️ Editar</button>
+        </div>
+      </div>
+      <div class="crm-section">
+        <div class="crm-section-title">Contato &amp; Dados pessoais</div>
+        <div class="crm-fields">
+          <div class="crm-field"><label>Telefone</label><span>(38) 99100-0000</span></div>
+          <div class="crm-field"><label>E-mail</label><span>maria@email.com</span></div>
+          <div class="crm-field"><label>CPF</label><span>123.456.789-00</span></div>
+          <div class="crm-field"><label>Clínica</label><span>Palha</span></div>
+          <div class="crm-field"><label>Dentista</label><span>Dr. Thiago Canuto</span></div>
+          <div class="crm-field"><label>Status</label><span style="color:#5dbc85;font-weight:600">Ativa</span></div>
+          <div class="crm-field" style="grid-column:1/-1"><label>Endereço</label><span>Rua das Flores, 123 — Centro, Diamantina/MG</span></div>
+        </div>
+      </div>
+      <div class="crm-section">
+        <div class="crm-section-title">Observações clínicas</div>
+        <div style="font-size:12px;color:var(--texto-sec);line-height:1.6;background:var(--cinza-medio);border-radius:8px;padding:10px 12px;">
+          ⚠️ Alergia a dipirona · Hipertensa (controlada) · Prefere atendimento pela manhã · Ansiedade dental moderada — recomenda-se anestesia tópica antes da infiltrativa
+        </div>
+      </div>
+      <div class="crm-section">
+        <div class="crm-section-title">Tratamento atual</div>
+        <div style="font-size:12px;background:rgba(26,107,60,.1);border:1px solid var(--verde);border-radius:8px;padding:10px 12px;color:var(--branco)">
+          <strong style="color:#5dbc85">Clareamento dental — em andamento</strong><br>
+          <span style="color:var(--texto-sec)">Iniciado em 10/04/2026 · Previsão de término: 10/07/2026 · 3 sessões realizadas de 6</span>
+        </div>
+      </div>
+      <div class="crm-section">
+        <div class="crm-section-title">Histórico de atendimentos</div>
+        <div class="crm-timeline">
+          <div class="crm-tl-item"><div class="crm-tl-dot"></div><div class="crm-tl-body"><div class="crm-tl-date">15/05/2026 · Dr. Thiago</div><div class="crm-tl-title">Clareamento — sessão 3</div><div class="crm-tl-sub">R$ 300,00 · Pix · Palha</div></div></div>
+          <div class="crm-tl-item"><div class="crm-tl-dot"></div><div class="crm-tl-body"><div class="crm-tl-date">25/04/2026 · Dr. Thiago</div><div class="crm-tl-title">Clareamento — sessão 2</div><div class="crm-tl-sub">R$ 300,00 · Crédito · Palha</div></div></div>
+          <div class="crm-tl-item"><div class="crm-tl-dot"></div><div class="crm-tl-body"><div class="crm-tl-date">10/04/2026 · Dr. Thiago</div><div class="crm-tl-title">Clareamento — sessão 1 + avaliação</div><div class="crm-tl-sub">R$ 450,00 · Pix · Palha</div></div></div>
+          <div class="crm-tl-item"><div class="crm-tl-dot" style="background:var(--texto-ter)"></div><div class="crm-tl-body"><div class="crm-tl-date">12/01/2026 · Dr. Thiago</div><div class="crm-tl-title">Limpeza + Restauração dente 14</div><div class="crm-tl-sub">R$ 480,00 · Dinheiro · Palha</div></div></div>
+          <div class="crm-tl-item"><div class="crm-tl-dot" style="background:var(--texto-ter)"></div><div class="crm-tl-body"><div class="crm-tl-date">03/08/2025 · Dr. Thiago</div><div class="crm-tl-title">Limpeza semestral</div><div class="crm-tl-sub">R$ 180,00 · Pix · Palha</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i> Atendimento salvo!</div>
+
+<script>
+// ===== NAVEGAÇÃO =====
+const TITULOS = {dashboard:'Dashboard',agenda:'Agenda',agendamentos:'Agendamentos',atendimentos:'Atendimentos',pacientes:'Pacientes / CRM',aniversariantes:'Aniversariantes',retornos:'Retornos',financeiro:'Financeiro',rendimento:'Rendimento Mensal',estoque:'Estoque',dentistas:'Dentistas',clinicas:'Clínicas',usuarios:'Usuários'};
+const ACOES = {dashboard:'Novo agendamento',agenda:'Novo agendamento',agendamentos:'Novo agendamento',atendimentos:'Registrar atendimento',pacientes:'Novo paciente',aniversariantes:'Enviar mensagem',retornos:'Enviar lembrete',financeiro:'Novo lançamento',rendimento:'Exportar relatório',estoque:'Novo item',dentistas:'Novo dentista',clinicas:'Nova clínica',usuarios:'Novo usuário'};
+const ICONS = {dashboard:'ti-layout-dashboard',agenda:'ti-calendar-week',agendamentos:'ti-calendar',atendimentos:'ti-stethoscope',pacientes:'ti-users',aniversariantes:'ti-cake',retornos:'ti-clock-exclamation',financeiro:'ti-report-money',rendimento:'ti-chart-bar',estoque:'ti-box',dentistas:'ti-tooth',clinicas:'ti-building-hospital',usuarios:'ti-shield'};
+const ADM_IDS = ['nav-adm-lbl','nav-dent','nav-clin','nav-usu'];
+
+function ir(pag) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('ativa'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('ativo'));
+  const p = document.getElementById('page-'+pag);
+  if(p) p.classList.add('ativa');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+pag+"'")) n.classList.add('ativo');
+  });
+  document.getElementById('topbar-title').innerHTML='<i class="ti '+(ICONS[pag]||'ti-circle')+'"></i> '+(TITULOS[pag]||pag);
+  document.getElementById('btn-txt').textContent = ACOES[pag]||'Novo';
+  if(pag==='agenda'){renderDtabs();renderAgenda();}
+  if(pag==='rendimento'){renderRend(mesRendAtual);}
+}
+
+function acaoPrincipal(){ir('atendimentos');}
+
+// ===== LOGIN =====
+const USERS = {
+  thiago:{nome:'Dr. Thiago Canuto',ini:'TC',papel:'Administrador',acesso:'Geral',admin:true},
+  bia:{nome:'Bia',ini:'B',papel:'Gerente',acesso:'Geral',admin:true},
+  sec:{nome:'Lúcia',ini:'L',papel:'Secretária — Palha',acesso:'Palha',admin:false}
+};
+function entrar(tipo){
+  const u=USERS[tipo];
+  document.getElementById('user-av').textContent=u.ini;
+  document.getElementById('user-name').textContent=u.nome;
+  document.getElementById('user-role').textContent=u.papel;
+  const b=document.getElementById('user-badge');
+  b.textContent=u.acesso; b.className='badge'+(u.admin?'':' lim');
+  ADM_IDS.forEach(id=>document.getElementById(id).style.display=u.admin?'':'none');
+  const s=document.getElementById('cli-select');
+  s.innerHTML=u.admin?'<option>Todas as clínicas</option><option>Palha</option><option>Rio Grande</option><option>Largo Dom João</option><option>Bom Jesus</option>':'<option>Palha</option>';
+  document.getElementById('login-ov').classList.remove('visivel');
+  ir('dashboard');
+}
+function showLogin(){document.getElementById('login-ov').classList.add('visivel');}
+
+// ===== ATENDIMENTOS =====
+const DENT_CLI={'Palha':['Dr. Thiago Canuto'],'Rio Grande':['Dr. Thiago Canuto','Will Costa'],'Largo Dom João':['Dr. Thiago Canuto','Rodrigo Brígido','Larissa Mourão','Ana Marina Teixeira'],'Bom Jesus':['Dr. Thiago Canuto','Vitório Moreira']};
+const PGTO_C={pix:'p-pi',dinheiro:'p-di',debito:'p-de',credito:'p-cr'};
+const PGTO_L={pix:'Pix',dinheiro:'Dinheiro',debito:'Débito',credito:'Crédito'};
+let nAt=3;
+function atualizaDent(){
+  const c=document.getElementById('at-cli').value;
+  const s=document.getElementById('at-dent');
+  s.innerHTML='';
+  if(!c){s.innerHTML='<option value="">Selecione a clínica primeiro...</option>';return;}
+  (DENT_CLI[c]||[]).forEach(d=>{const o=document.createElement('option');o.textContent=d;s.appendChild(o);});
+}
+function salvaAt(){
+  const p=document.getElementById('at-pac').value.trim();
+  const c=document.getElementById('at-cli').value;
+  const d=document.getElementById('at-dent').value;
+  const s=document.getElementById('at-serv').value.trim();
+  const v=document.getElementById('at-val').value;
+  const pg=document.getElementById('at-pgto').value;
+  if(!p||!c||!d||!s||!v||!pg){alert('Preencha todos os campos (*)');return;}
+  const ini=p.split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const vf='R$ '+parseFloat(v).toFixed(2).replace('.',',');
+  const el=document.createElement('div');
+  el.className='list-item';
+  el.innerHTML='<div class="av-sm">'+ini+'</div><div class="item-info"><div class="item-name">'+p+' · '+d+'</div><div class="item-sub">'+c+' · '+s+' · '+vf+'</div></div><span class="pill '+PGTO_C[pg]+'">'+PGTO_L[pg]+'</span>';
+  document.getElementById('lista-at').prepend(el);
+  nAt++; document.getElementById('tot-at').textContent=nAt+' registros';
+  limpaAt();
+  const t=document.getElementById('toast'); t.classList.add('visivel'); setTimeout(()=>t.classList.remove('visivel'),3000);
+}
+function limpaAt(){
+  ['at-pac','at-serv','at-val','at-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('at-cli').value='';
+  document.getElementById('at-pgto').value='';
+  document.getElementById('at-dent').innerHTML='<option value="">Selecione a clínica primeiro...</option>';
+}
+
+// ===== AGENDA =====
+const AG_DENTS=[
+  {id:'tc',nome:'Dr. Thiago',cor:''},
+  {id:'rb',nome:'Rodrigo Brígido',cor:'azul'},
+  {id:'lm',nome:'Larissa Mourão',cor:'roxo'},
+  {id:'an',nome:'Ana Marina',cor:'rosa'},
+  {id:'vi',nome:'Vitório Moreira',cor:'ciano'},
+  {id:'wi',nome:'Will Costa',cor:'azul'}
+];
+const HORAS=[7,8,9,10,11,12,13,14,15,16,17,18,19];
+const DIAS=['Seg','Ter','Qua','Qui','Sex'];
+const AG_DATA={
+  tc:[{d:0,h:8,pac:'Maria Aparecida',proc:'Limpeza'},{d:0,h:10,pac:'João Silva',proc:'Extração'},{d:1,h:9,pac:'Carla F.',proc:'Clareamento'},{d:1,h:14,pac:'Roberto P.',proc:'Consulta'},{d:2,h:8,pac:'Ana Lima',proc:'Faceta'},{d:2,h:11,pac:'Pedro S.',proc:'Implante'},{d:3,h:9,pac:'Lúcia O.',proc:'Bruxismo'},{d:3,h:15,pac:'Fernanda M.',proc:'Limpeza'},{d:4,h:8,pac:'Carlos A.',proc:'Restauração'},{d:4,h:13,pac:'Beatriz L.',proc:'Consulta'}],
+  rb:[{d:0,h:9,pac:'Sandra R.',proc:'Clareamento'},{d:1,h:10,pac:'Marcos V.',proc:'Faceta'},{d:2,h:14,pac:'Juliana C.',proc:'Limpeza'},{d:4,h:9,pac:'Rafael S.',proc:'Consulta'}],
+  lm:[{d:0,h:8,pac:'Patrícia N.',proc:'Restauração'},{d:1,h:13,pac:'Eduardo B.',proc:'Bruxismo'},{d:3,h:10,pac:'Camila F.',proc:'Clareamento'},{d:4,h:15,pac:'Thaís M.',proc:'Faceta'}],
+  an:[{d:0,h:11,pac:'Felipe O.',proc:'Consulta'},{d:2,h:9,pac:'Renata P.',proc:'Limpeza'},{d:3,h:14,pac:'Diego A.',proc:'Extração'}],
+  vi:[{d:1,h:8,pac:'Mariana S.',proc:'Implante'},{d:2,h:11,pac:'Lucas M.',proc:'Consulta'},{d:4,h:10,pac:'Isabela R.',proc:'Limpeza'}],
+  wi:[{d:0,h:10,pac:'Gabriel T.',proc:'Extração'},{d:2,h:8,pac:'Amanda C.',proc:'Restauração'},{d:3,h:13,pac:'Bruno F.',proc:'Consulta'}]
+};
+let dentSel='tc', semOff=0;
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function getSeg(){
+  const h=new Date(), dow=h.getDay(), diff=dow===0?-6:1-dow, s=new Date(h);
+  s.setDate(h.getDate()+diff); s.setHours(0,0,0,0); return s;
+}
+function renderDtabs(){
+  const c=document.getElementById('dtabs'); if(!c)return;
+  c.innerHTML='';
+  AG_DENTS.forEach(d=>{
+    const b=document.createElement('button');
+    b.className='dtab'+(d.id===dentSel?' ativo':'');
+    b.textContent=d.nome;
+    b.onclick=()=>{dentSel=d.id;renderDtabs();renderAgenda();};
+    c.appendChild(b);
+  });
+}
+function renderAgenda(){
+  const grid=document.getElementById('ag-grid'), lbl=document.getElementById('sem-label');
+  if(!grid||!lbl)return;
+  const seg=getSeg(); seg.setDate(seg.getDate()+semOff*7);
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const datas=DIAS.map((_,i)=>{const d=new Date(seg);d.setDate(seg.getDate()+i);return d;});
+  lbl.textContent=datas[0].getDate()+' '+MESES[datas[0].getMonth()]+' – '+datas[4].getDate()+' '+MESES[datas[4].getMonth()]+' '+datas[4].getFullYear();
+  const d=AG_DENTS.find(x=>x.id===dentSel), cor=d?d.cor:'';
+  const appts=AG_DATA[dentSel]||{}, map={};
+  appts.forEach(a=>map[a.d+'_'+a.h]=a);
+  let html='<div class="ag-hdr" style="background:var(--cinza-medio)"></div>';
+  datas.forEach((dt,i)=>{
+    const hj=dt.getTime()===hoje.getTime();
+    html+='<div class="ag-hdr'+(hj?' hoje':'')+'"><div class="ah-d">'+DIAS[i]+'</div><div class="ah-dt">'+dt.getDate()+'/'+String(dt.getMonth()+1).padStart(2,'0')+'</div></div>';
+  });
+  HORAS.forEach(h=>{
+    html+='<div class="ag-hora">'+h+'h</div>';
+    datas.forEach((_,di)=>{
+      const a=map[di+'_'+h];
+      if(a) html+='<div class="ag-cell ocu"><div class="ag-appt '+cor+'"><div class="ag-appt-n">'+a.pac+'</div><div class="ag-appt-p">'+a.proc+'</div></div></div>';
+      else html+='<div class="ag-cell"></div>';
+    });
+  });
+  grid.innerHTML=html;
+  grid.style.gridTemplateRows='auto'+'48px '.repeat(HORAS.length);
+}
+function moverSem(d){semOff+=d;renderAgenda();}
+
+// ===== RENDIMENTO =====
+const PROD_DATA=[
+  {mes:'Jan 26',vals:{tc:14200,rb:5100,lm:4200,an:2100,vi:1800,wi:900}},
+  {mes:'Fev 26',vals:{tc:15800,rb:5800,lm:4600,an:2400,vi:2000,wi:1100}},
+  {mes:'Mar 26',vals:{tc:16400,rb:6200,lm:5100,an:2800,vi:2100,wi:1200}},
+  {mes:'Abr 26',vals:{tc:17100,rb:6800,lm:5400,an:3000,vi:2300,wi:1300}},
+  {mes:'Mai 26',vals:{tc:18400,rb:7200,lm:5800,an:3200,vi:2420,wi:1400}}
+];
+const DENT_CORES={tc:'#5dbc85',rb:'#3c8ce0',lm:'#c084fc',an:'#f472b6',vi:'#67e8f9',wi:'#3c8ce0'};
+const DENT_NOMES={tc:'Dr. Thiago',rb:'Rodrigo',lm:'Larissa',an:'Ana Marina',vi:'Vitório',wi:'Will'};
+const DENT_NOMES_FULL={tc:'Dr. Thiago Canuto',rb:'Rodrigo Brígido',lm:'Larissa Mourão',an:'Ana Marina Teixeira',vi:'Vitório Moreira',wi:'Will Costa'};
+// Comissão: 36% pix/débito/crédito · 40% dinheiro
+const COM_PGTO={pix:36,debito:36,credito:36,dinheiro:40};
+let mesRendAtual=4;
+const comissoes={tc:0,rb:36,lm:36,an:36,vi:36,wi:36};
+
+function setMesRend(idx,el){
+  mesRendAtual=idx;
+  document.querySelectorAll('#page-rendimento .tab').forEach(t=>t.classList.remove('ativo'));
+  el.classList.add('ativo');
+  renderRend(idx);
+}
+
+function renderRend(idx){
+  const data=PROD_DATA[idx];
+  const lbl=document.getElementById('rend-mes-label');
+  if(lbl) lbl.textContent=data.mes;
+
+  // Barras de produção
+  const maxVal=Math.max(...Object.values(data.vals));
+  const bars=document.getElementById('rend-bars');
+  if(bars){
+    const ordem=['tc','rb','lm','an','vi','wi'];
+    bars.innerHTML=ordem.map(id=>{
+      const v=data.vals[id], pct=Math.round(v/maxVal*100);
+      const vf='R$ '+v.toLocaleString('pt-BR');
+      return `<div class="rend-bar-row">
+        <div class="rend-bar-top"><span style="font-weight:600">${DENT_NOMES[id]}</span><span style="color:${DENT_CORES[id]};font-weight:700">${vf}</span></div>
+        <div class="rend-bar-bg"><div class="rend-bar-fill" style="width:${pct}%;background:${DENT_CORES[id]}">${pct}%</div></div>
+      </div>`;
+    }).join('');
+  }
+
+  // Comissões
+  const cg=document.getElementById('com-grid');
+  if(cg){
+    const ordem=['tc','rb','lm','an','vi','wi'];
+    cg.innerHTML=ordem.map(id=>{
+      const v=data.vals[id];
+      const comPix=Math.round(v*0.36), comDin=Math.round(v*0.40);
+      if(id==='tc') return `<div class="com-row">
+        <div class="com-info"><div class="com-nome" style="color:#5dbc85">${DENT_NOMES_FULL[id]}</div><div class="com-prod">Produção: R$ ${v.toLocaleString('pt-BR')}</div></div>
+        <div class="com-val" style="color:#5dbc85;font-size:11px">Proprietário</div>
+      </div>`;
+      return `<div class="com-row">
+        <div class="com-info">
+          <div class="com-nome">${DENT_NOMES_FULL[id]}</div>
+          <div class="com-prod">Produção: R$ ${v.toLocaleString('pt-BR')}</div>
+        </div>
+        <div style="text-align:right;font-size:11px;line-height:1.8">
+          <div>Pix/Cartão <span style="color:#5dbc85;font-weight:700">36% = R$ ${comPix.toLocaleString('pt-BR')}</span></div>
+          <div>Dinheiro <span style="color:var(--alerta);font-weight:700">40% = R$ ${comDin.toLocaleString('pt-BR')}</span></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Comparativo
+  const comp=document.getElementById('comp-grid');
+  if(comp){
+    const ordem=['tc','rb','lm','an','vi','wi'];
+    const maxComp=Math.max(...PROD_DATA.map(d=>Math.max(...Object.values(d.vals))));
+    comp.innerHTML=ordem.map(id=>{
+      const bars=PROD_DATA.map((d,mi)=>{
+        const v=d.vals[id], pct=Math.round(v/maxComp*80);
+        const ativo=mi===idx?'border:2px solid '+DENT_CORES[id]+';':'opacity:.5;';
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <div style="font-size:9px;color:var(--texto-sec)">${d.mes.split(' ')[0]}</div>
+          <div style="width:16px;height:80px;background:var(--cinza-medio);border-radius:3px;overflow:hidden;display:flex;align-items:flex-end">
+            <div style="width:100%;height:${pct}%;background:${DENT_CORES[id]};${ativo}border-radius:3px;transition:height .5s"></div>
+          </div>
+        </div>`;
+      }).join('');
+      return `<div class="comp-bar-wrap">
+        <div style="font-size:10px;font-weight:700;color:${DENT_CORES[id]};margin-bottom:4px">${DENT_NOMES[id]}</div>
+        <div style="display:flex;gap:2px;align-items:flex-end">${bars}</div>
+        <div style="font-size:10px;font-weight:600;color:${DENT_CORES[id]};margin-top:4px">R$ ${(data.vals[id]/1000).toFixed(1)}k</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function atualizaCom(id,pct,idx){
+  comissoes[id]=parseFloat(pct)||0;
+  const v=PROD_DATA[idx].vals[id];
+  const comVal=Math.round(v*comissoes[id]/100);
+  const el=document.getElementById('com-val-'+id);
+  if(el) el.textContent=id==='tc'?'—':'R$ '+comVal.toLocaleString('pt-BR');
+}
+
+// ===== MODAL CRM =====
+function abrirCRM(){document.getElementById('modal-crm').classList.add('visivel');}
+function fecharModal(id){document.getElementById(id).classList.remove('visivel');}
+</script>
+</body>
+</html>
